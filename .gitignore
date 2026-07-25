@@ -1,0 +1,36 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data & model artifacts (keep folder structure via .gitkeep)
+data/raw/**
+!data/raw/.gitkeep
+data/processed/**
+!data/processed/.gitkeep
+!data/processed/.gitkeep
+artifacts/checkpoints/**
+!artifacts/checkpoints/.gitkeep
+artifacts/logs/**
+!artifacts/logs/.gitkeep
+artifacts/metrics/**
+!artifacts/metrics/.gitkeep
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Env / secrets
+.env
+.env.*
+*.pem

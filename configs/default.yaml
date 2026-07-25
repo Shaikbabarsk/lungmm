@@ -1,0 +1,52 @@
+# LungMM-Detect — default configuration (documentation baseline)
+# Values will be refined during implementation.
+
+project:
+  name: lungmm-detect
+  display_name: LungMM-Detect
+
+paths:
+  data_raw: data/raw
+  data_processed: data/processed
+  samples: data/samples
+  checkpoints: artifacts/checkpoints
+  logs: artifacts/logs
+  metrics: artifacts/metrics
+
+data:
+  image_size: 224
+  classes: [benign, malignant, normal]
+  split_ratios: [0.70, 0.15, 0.15]
+  split_by: patient_id
+  pairing_policy: ct_primary  # true_pairs | label_matched | ct_primary
+
+model:
+  ct_backbone: resnet18
+  xray_backbone: resnet18
+  pretrained: true
+  img_embed_dim: 256
+  clinical_embed_dim: 128
+  fusion: concat  # concat | gated | attention
+  dropout: 0.3
+  num_classes: 3
+
+train:
+  seed: 42
+  batch_size: 16
+  epochs: 40
+  lr: 0.0001
+  weight_decay: 0.0001
+  early_stopping_patience: 8
+  device: auto  # auto | cpu | cuda
+
+infer:
+  checkpoint: artifacts/checkpoints/best.pt
+  require_ct: true
+  xray_optional: true
+  clinical_optional: true
+
+ui:
+  title: "Lung Cancer Detection Using Multimodalities"
+  subtitle: "Scan multimodal images"
+  disclaimer: "Not a medical diagnosis."
+  max_upload_mb: 200

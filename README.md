@@ -70,17 +70,17 @@ Clinical ──► MLP Backbone ──┘
 
 ## Status
 
-**Phase:** Multimodal encoders + late-fusion model on `feature/model-fusion`.
+**Phase:** Training loop on `feature/training-loop` (after data + model).
 
 ```bash
 source .venv/bin/activate
 python scripts/prepare_data.py --demo
-python scripts/smoke_dataloader.py
-python scripts/smoke_model.py
-pytest tests/test_data_pipeline.py tests/test_multimodal_model.py -q
+python scripts/train.py --epochs 3 --no-pretrained
+python scripts/evaluate.py
+pytest tests/ -q
 ```
 
-For real CT folders: place images under `data/raw/ct/{benign,malignant,normal}/` then run `python scripts/prepare_data.py`.
+Streamlit UI (web pages you can open in a browser) comes next after a checkpoint exists.
 
 ---
 

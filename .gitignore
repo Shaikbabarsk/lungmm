@@ -34,3 +34,6 @@ artifacts/metrics/**
 .env
 .env.*
 *.pem
+
+# Local tooling caches
+.mplconfig/

@@ -41,12 +41,15 @@ model:
 
 train:
   seed: 42
-  batch_size: 16
-  epochs: 40
+  batch_size: 8
+  epochs: 15
   lr: 0.0001
   weight_decay: 0.0001
-  early_stopping_patience: 8
+  early_stopping_patience: 5
   device: auto  # auto | cpu | cuda
+  # Tip: for a quick laptop smoke run:
+  #   python scripts/train.py --epochs 3 --no-pretrained
+
 
 infer:
   checkpoint: artifacts/checkpoints/best.pt

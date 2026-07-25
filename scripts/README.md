@@ -2,17 +2,17 @@
 
 | Script | Purpose |
 |--------|---------|
-| `prepare_data.py` | Build `manifest.csv` / `clinical.csv` from raw CT folders or `--demo` |
+| `prepare_data.py` | Build manifests from raw CT folders or `--demo` |
 | `smoke_dataloader.py` | Print one batch of tensor shapes |
-| `smoke_model.py` | Random tensors through `MultimodalLungModel` (shape + CT-only mask) |
-| `train.py` | Train multimodal model |
-| `evaluate.py` | Metrics on test split |
+| `smoke_model.py` | Random tensors through the multimodal model |
+| `train.py` | Train and save `artifacts/checkpoints/best.pt` |
+| `evaluate.py` | Test metrics + confusion matrix image |
 | `run_app.py` | Launch Streamlit UI |
 
 ```bash
-# From repo root, with venv active:
+source .venv/bin/activate
 python scripts/prepare_data.py --demo
-python scripts/smoke_dataloader.py
-python scripts/smoke_model.py
-pytest tests/test_data_pipeline.py tests/test_multimodal_model.py -q
+python scripts/train.py --epochs 3 --no-pretrained
+python scripts/evaluate.py
+pytest tests/ -q
 ```

@@ -70,12 +70,14 @@ Clinical ──► MLP Backbone ──┘
 
 ## Status
 
-**Phase:** Day 1 data foundation on `feature/day1-data-pipeline` (utils + dataset + demo prepare/smoke).
+**Phase:** Multimodal encoders + late-fusion model on `feature/model-fusion`.
 
 ```bash
 source .venv/bin/activate
 python scripts/prepare_data.py --demo
 python scripts/smoke_dataloader.py
+python scripts/smoke_model.py
+pytest tests/test_data_pipeline.py tests/test_multimodal_model.py -q
 ```
 
 For real CT folders: place images under `data/raw/ct/{benign,malignant,normal}/` then run `python scripts/prepare_data.py`.

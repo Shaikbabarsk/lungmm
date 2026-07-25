@@ -70,7 +70,15 @@ Clinical ──► MLP Backbone ──┘
 
 ## Status
 
-**Phase:** Documentation & module scaffold (implementation next).
+**Phase:** Day 1 data foundation on `feature/day1-data-pipeline` (utils + dataset + demo prepare/smoke).
+
+```bash
+source .venv/bin/activate
+python scripts/prepare_data.py --demo
+python scripts/smoke_dataloader.py
+```
+
+For real CT folders: place images under `data/raw/ct/{benign,malignant,normal}/` then run `python scripts/prepare_data.py`.
 
 ---
 

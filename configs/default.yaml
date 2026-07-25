@@ -19,6 +19,15 @@ data:
   split_ratios: [0.70, 0.15, 0.15]
   split_by: patient_id
   pairing_policy: ct_primary  # true_pairs | label_matched | ct_primary
+  clinical_features:
+    - age
+    - smoking
+    - cough
+    - chest_pain
+    - weight_loss
+    - shortness_of_breath
+  # Real IQ-OTH/NCCD-style layout: data/raw/ct/{benign,malignant,normal}/
+  # Demo/smoke: python scripts/prepare_data.py --demo
 
 model:
   ct_backbone: resnet18

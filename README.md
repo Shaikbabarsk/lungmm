@@ -70,17 +70,19 @@ Clinical ──► MLP Backbone ──┘
 
 ## Status
 
-**Phase:** Training loop on `feature/training-loop` (after data + model).
+**Phase:** Academic MVP demo-ready on `feature/streamlit-ui`
+(data → model → train/eval → Streamlit UI).
 
 ```bash
 source .venv/bin/activate
 python scripts/prepare_data.py --demo
 python scripts/train.py --epochs 3 --no-pretrained
-python scripts/evaluate.py
+python scripts/run_app.py   # open http://localhost:8501
 pytest tests/ -q
 ```
 
-Streamlit UI (web pages you can open in a browser) comes next after a checkpoint exists.
+**Examiner notes:** demo CT images are synthetic; clinical fields may be proxies.
+Always show the on-screen disclaimer. Prefer real public CT data for report metrics.
 
 ---
 

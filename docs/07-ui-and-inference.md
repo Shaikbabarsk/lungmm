@@ -2,64 +2,58 @@
 
 ## 1. Product surface
 
-Streamlit app titled **Lung Cancer Detection Using Multimodalities** (UI text can keep project branding **LungMM-Detect**).
+Streamlit app titled **Lung Cancer Detection Using Multimodalities** (branding **LungMM-Detect**).
 
 ### Navigation (sidebar)
 
 | Page | Purpose |
 |------|---------|
-| **Detection** | Upload inputs, trigger analysis |
-| **Patient Report** | Show uploaded image(s) + AI analysis status |
+| **Dashboard** | Landing page: welcome doctor + profile + summary cards |
+| **New Case** | Find existing patient or **Register new patient** → upload scans/clinical → Analyze & save visit |
+| **History** | Patient table + search (name / Patient ID / visit date) → open detail |
+| **Patient Detail** | Demographics + all visits; add new visit for same Patient ID |
 
-## 2. Detection page (mockup alignment)
+> Disclaimer **“Not a medical diagnosis.”** is always visible.
 
-| UI element | Behavior |
-|------------|----------|
-| Title | App name + subtitle “Scan multimodal images” |
-| Upload CT | Drag-and-drop; JPG/PNG/JPEG; size limit (e.g. 200MB) |
-| Upload X-ray | Optional second uploader (extend mockup) |
-| Clinical form | Optional fields: age, smoking, key symptoms |
-| System Info | “Upload image to analyze lung condition.” |
-| Disclaimer | **“Not a medical diagnosis.”** (always visible) |
-| CTA | Analyze / Run detection |
+## 2. Patient data model
 
-## 3. Result / report page (mockup alignment)
+- **One patient row** (`patients`) with unique auto Patient ID (`LMM-YYYYMMDD-XXXX`).
+- **Many visits** (`visits`) per patient — returning patients get a new visit mapped to the same ID (no duplicate patient rows).
+- SQLite store: `data/records/lungmm.db` (local academic demo, not a hospital EMR).
 
-| UI element | Behavior |
-|------------|----------|
-| Uploaded Image | Preview of CT (and X-ray if provided) |
-| AI Analysis | Status bar with icon |
-| Positive band | Red/pink: “Cancer Detected — Confidence: XX%” (when malignant or cancer_flag) |
-| Negative band | Green: “No Cancer Detected — Confidence: XX%” |
-| Detail (recommended) | Expandable probs for Benign / Malignant / Normal |
+## 3. New Case flow
 
-Confidence = max class probability (or dedicated detection head probability).
+1. Search existing by ID/name **or** click **Register new patient** (name, age, gender → auto ID).
+2. Set visit date/time.
+3. Upload CT (required), optional X-ray + clinical fields.
+4. **Analyze & save visit** → run predictor → persist visit + images under `data/records/files/`.
 
-## 4. Inference sequence
+## 4. History & detail
+
+- Table columns: Name, Patient ID, Age/Gender, Visits, Last visit, Latest result, Confidence.
+- Search filters by name, Patient ID, or visit date substring.
+- Open detail → demographics + visit timeline; select a visit for images, clinical JSON, AI banner/probs.
+- **Add new visit** pre-selects that patient on New Case.
+
+## 5. Doctor profile
+
+Configured in `configs/default.yaml` (`ui.doctor_name`, optional `ui.doctor_avatar`). No login/SSO for the academic demo.
+
+## 6. Inference sequence
 
 ```text
-User uploads → UI validates file type
-    → inference.Predictor loads checkpoint (cached in session)
-    → same transforms as training (no augment)
-    → MultimodalModel.forward
-    → postprocess → Result dict
-    → render status bar + optional Grad-CAM overlay
+Select/register patient
+  → upload CT (+ optional X-ray/clinical)
+  → Predictor (checkpoint + same transforms as training)
+  → postprocess (banner, confidence, uncertain flag)
+  → save visit row + files
+  → History / Patient Detail can reopen
 ```
 
-## 5. UX rules
+## 7. UX rules
 
-1. Never claim certainty; always show disclaimer.  
-2. Disable Analyze until minimum required input (CT) is present.  
-3. Show spinner during predict.  
-4. On failure (corrupt image), show actionable error — do not crash.  
-5. Do not persist uploads to disk in default demo mode.
-
-## 6. Mapping 3-class → Result mockup language
-
-| Model label | Primary banner |
-|-------------|----------------|
-| Malignant | Cancer Detected |
-| Normal | No Cancer Detected |
-| Benign | Prefer explicit “Benign nodule suspected” (amber); or map to No Cancer with secondary text — **decide in config** and keep consistent in report |
-
-Recommended: three distinct UI states (red / amber / green) even if mockup showed two.
+1. Never claim certainty; always show disclaimer.
+2. Disable Analyze until CT is present and a patient is active.
+3. Show spinner during predict.
+4. On corrupt image, show actionable error.
+5. Returning patients: lookup then append visit — do not create a second patient row.

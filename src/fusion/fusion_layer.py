@@ -48,6 +48,32 @@ class GatedFusion(nn.Module):
         return self.proj(torch.cat(gated, dim=-1))
 
 
+class AttentionFusion(nn.Module):
+    """Lightweight attention over modality embeddings, then project."""
+
+    def __init__(self, dims: list[int] | tuple[int, ...], *, dropout: float = 0.3) -> None:
+        super().__init__()
+        # Project each modality to a shared width = max dim
+        self.shared_dim = int(max(dims))
+        self.projections = nn.ModuleList(
+            [nn.Linear(d, self.shared_dim) for d in dims]
+        )
+        self.score = nn.Linear(self.shared_dim, 1)
+        self.out_dim = self.shared_dim
+        self.proj = nn.Sequential(
+            nn.Linear(self.shared_dim, self.shared_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, embeddings: list[torch.Tensor]) -> torch.Tensor:
+        projected = [p(e) for p, e in zip(self.projections, embeddings)]
+        stacked = torch.stack(projected, dim=1)  # [B, M, D]
+        weights = torch.softmax(self.score(stacked).squeeze(-1), dim=-1)  # [B, M]
+        fused = (stacked * weights.unsqueeze(-1)).sum(dim=1)
+        return self.proj(fused)
+
+
 def build_fusion(
     fusion_type: str,
     dims: list[int] | tuple[int, ...],
@@ -60,6 +86,5 @@ def build_fusion(
     if key == "gated":
         return GatedFusion(dims, dropout=dropout)
     if key == "attention":
-        # Stretch goal — fall back to concat with a clear error if forced later.
-        raise NotImplementedError("Attention fusion is a stretch goal; use concat for MVP")
+        return AttentionFusion(dims, dropout=dropout)
     raise ValueError(f"Unknown fusion type: {fusion_type!r}")

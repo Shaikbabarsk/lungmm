@@ -10,6 +10,7 @@ import torch.nn.functional as F
 
 from src.fusion.classifier import DiseaseClassifier
 from src.fusion.fusion_layer import build_fusion
+from src.fusion.multitask import MultiTaskHeads
 from src.models.clinical_mlp import ClinicalMLPEncoder
 from src.models.ct_cnn import CTCNNEncoder
 from src.models.xray_cnn import XRayCNNEncoder
@@ -31,6 +32,7 @@ class MultimodalLungModel(nn.Module):
         fusion: str = "concat",
         dropout: float = 0.3,
         num_classes: int = 3,
+        enable_multitask: bool = False,
     ) -> None:
         super().__init__()
         self.ct_encoder = CTCNNEncoder(
@@ -58,6 +60,8 @@ class MultimodalLungModel(nn.Module):
             dropout=dropout,
         )
         self.num_classes = num_classes
+        self.enable_multitask = enable_multitask
+        self.multitask = MultiTaskHeads(self.fusion.out_dim) if enable_multitask else None
 
     def encode(
         self,
@@ -71,7 +75,6 @@ class MultimodalLungModel(nn.Module):
         z_cli = self.clinical_encoder(clinical)
 
         if modality_mask is not None:
-            # mask columns: [ct, xray, clinical]
             z_ct = z_ct * modality_mask[:, 0:1]
             z_xray = z_xray * modality_mask[:, 1:2]
             z_cli = z_cli * modality_mask[:, 2:3]
@@ -88,7 +91,7 @@ class MultimodalLungModel(nn.Module):
         fused = self.fusion([z_ct, z_xray, z_cli])
         logits = self.classifier(fused)
         probs = F.softmax(logits, dim=-1)
-        return {
+        out = {
             "logits": logits,
             "probs": probs,
             "fused": fused,
@@ -96,10 +99,16 @@ class MultimodalLungModel(nn.Module):
             "z_xray": z_xray,
             "z_cli": z_cli,
         }
+        if self.multitask is not None:
+            out.update(self.multitask(fused))
+            # Convenience: cancer probability from detection head
+            out["cancer_prob"] = torch.sigmoid(out["detection_logit"])
+        return out
 
     @classmethod
     def from_config(cls, cfg: Any, *, pretrained: bool | None = None) -> MultimodalLungModel:
         clinical_feats = list(cfg.data.get("clinical_features", CLINICAL_FEATURE_NAMES))
+        enable_mt = bool(cfg.model.get("enable_multitask", False))
         return cls(
             ct_backbone=str(cfg.model.ct_backbone),
             xray_backbone=str(cfg.model.xray_backbone),
@@ -110,4 +119,5 @@ class MultimodalLungModel(nn.Module):
             fusion=str(cfg.model.fusion),
             dropout=float(cfg.model.dropout),
             num_classes=int(cfg.model.num_classes),
+            enable_multitask=enable_mt,
         )

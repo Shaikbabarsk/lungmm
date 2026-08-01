@@ -12,6 +12,7 @@ paths:
   checkpoints: artifacts/checkpoints
   logs: artifacts/logs
   metrics: artifacts/metrics
+  records: data/records
 
 data:
   image_size: 224
@@ -38,6 +39,7 @@ model:
   fusion: concat  # concat | gated | attention
   dropout: 0.3
   num_classes: 3
+  enable_multitask: false  # adds detection/staging/risk heads when true
 
 train:
   seed: 42
@@ -63,3 +65,5 @@ ui:
   subtitle: "Scan multimodal images"
   disclaimer: "Not a medical diagnosis."
   max_upload_mb: 200
+  doctor_name: "Dr. Aditya Joshi"
+  doctor_avatar: ""  # optional path to avatar image

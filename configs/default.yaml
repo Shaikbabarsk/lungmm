@@ -19,7 +19,7 @@ data:
   classes: [benign, malignant, normal]
   split_ratios: [0.70, 0.15, 0.15]
   split_by: patient_id
-  pairing_policy: ct_primary  # true_pairs | label_matched | ct_primary
+  pairing_policy: label_matched  # true_pairs | label_matched | ct_primary
   clinical_features:
     - age
     - smoking
@@ -27,6 +27,17 @@ data:
     - chest_pain
     - weight_loss
     - shortness_of_breath
+    - wbc
+    - hemoglobin
+    - platelets
+    - neutrophils_pct
+    - lymphocytes_pct
+    - crp
+    - cea
+  # Demo/smoke with X-ray pairing from data/samples/chest_xray.jpg:
+  #   python scripts/prepare_data.py --demo
+  #   python scripts/train.py
+  #   python scripts/evaluate.py
   # Real IQ-OTH/NCCD-style layout: data/raw/ct/{benign,malignant,normal}/
   # Demo/smoke: python scripts/prepare_data.py --demo
 
@@ -56,7 +67,7 @@ train:
 infer:
   checkpoint: artifacts/checkpoints/best.pt
   require_ct: true
-  xray_optional: true
+  xray_optional: false
   clinical_optional: true
   confidence_threshold: 0.50  # UI marks predictions below this as uncertain
 

@@ -99,6 +99,7 @@ class Predictor:
             ) from exc
 
         ct = self.transform(ct_img).unsqueeze(0)
+        xray_optional = bool(self.cfg.infer.get("xray_optional", False))
         mask = [1.0, 0.0, 1.0]
         if xray_source is not None:
             try:
@@ -107,10 +108,12 @@ class Predictor:
                 mask[1] = 1.0
             except Exception as exc:
                 raise ValueError(
-                    "Could not read X-ray image. Leave it empty or use a valid JPG/PNG."
+                    "Could not read X-ray image. Use a valid JPG/PNG file."
                 ) from exc
-        else:
+        elif xray_optional:
             xray = empty_image_tensor(self.image_size).unsqueeze(0)
+        else:
+            raise ValueError("X-ray image is required.")
 
         clinical_t = self._clinical_tensor(clinical).unsqueeze(0)
         modality_mask = torch.tensor([mask], dtype=torch.float32)
@@ -124,7 +127,10 @@ class Predictor:
         probs = out["probs"][0].detach().cpu().tolist()
         threshold = float(self.cfg.infer.get("confidence_threshold", 0.50))
         result = postprocess_prediction(probs, confidence_threshold=threshold)
-        result["checkpoint"] = str(self.checkpoint_path)
+        try:
+            result["checkpoint"] = str(self.checkpoint_path.relative_to(project_root()))
+        except ValueError:
+            result["checkpoint"] = self.checkpoint_path.name
         result["modalities_used"] = {
             "ct": True,
             "xray": bool(mask[1]),

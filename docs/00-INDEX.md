@@ -13,7 +13,6 @@ Central map for **LungMM-Detect** technical documentation.
 7. [07-ui-and-inference.md](07-ui-and-inference.md) — how users interact  
 8. [08-deployment.md](08-deployment.md) — how we run it  
 9. [09-project-structure.md](09-project-structure.md) — folder conventions  
-10. [student-walkthrough.md](student-walkthrough.md) — peer/viva teaching narrative  
 
 ## By audience
 
@@ -23,7 +22,6 @@ Central map for **LungMM-Detect** technical documentation.
 | Developers implementing features | Modules → Tech stack → Structure |
 | ML engineers | Architecture → Data → Training |
 | Demo / UI | UI & Inference → Deployment |
-| Students / peers | Student walkthrough |
 
 ## Document control
 

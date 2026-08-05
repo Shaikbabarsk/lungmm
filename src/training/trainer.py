@@ -144,7 +144,20 @@ class Trainer:
             )
 
             improved = self.early_stopping.step(monitor_value)
-            if improved:
+            # If F1 plateaus at a high value, still keep refining via lower val loss
+            # so the UI gets a better-calibrated checkpoint (not the first perfect F1).
+            loss_improved = False
+            if (
+                not improved
+                and best_metrics
+                and abs(monitor_value - float(best_metrics.get(self.monitor, best_metrics["macro_f1"])))
+                <= 1e-6
+                and float(val_metrics["loss"]) < float(best_metrics.get("loss", 1e9)) - 1e-4
+            ):
+                loss_improved = True
+                self.early_stopping.bad_epochs = 0
+
+            if improved or loss_improved:
                 best_metrics = val_metrics
                 save_checkpoint(
                     self.best_path,
@@ -155,7 +168,13 @@ class Trainer:
                     config=self.config_dict,
                     extra={"ablation": self.ablation, "monitor": self.monitor},
                 )
-                logger.info("Saved best checkpoint → %s (macro_f1=%.3f)", self.best_path, monitor_value)
+                logger.info(
+                    "Saved best checkpoint → %s (macro_f1=%.3f val_loss=%.4f%s)",
+                    self.best_path,
+                    monitor_value,
+                    val_metrics["loss"],
+                    " [loss]" if loss_improved else "",
+                )
 
             if self.early_stopping.should_stop:
                 logger.info("Early stopping at epoch %d", epoch)

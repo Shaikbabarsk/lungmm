@@ -38,7 +38,7 @@
 Data Acquisition
    ├─ CT Images
    ├─ X-Ray Images
-   └─ Clinical Data (age, smoking, symptoms, …)
+   └─ Clinical Data (symptoms + structured blood labs)
            │
            ▼
 Data Preprocessing → Noise removal / Normalization
@@ -69,7 +69,7 @@ After fusion, optional parallel heads:
 | Staging | Multiclass | Stage I / II / III / IV |
 | Risk prediction | Regression or calibrated score | Risk ∈ [0, 1] |
 
-**Recommendation:** Implement MVP 3-class first. Add detection as a derived mapping or second head; staging/risk only when labels exist.
+**Recommendation:** MVP trains the 3-class disease head. For the clinic UI / architecture slide, **Cancer Detection**, **Cancer Staging**, and **Risk Score** are **derived** from that head (malignant → Cancer; staging bands on malignant probability; risk = malignant % ). They are academic decision-support mappings — not separately labeled multitask training, because Stage I–IV labels are not in the dataset.
 
 ## 5. Model block design
 
@@ -88,9 +88,11 @@ Optional later: 3D CNN / slice-aggregation for volumetric CT.
 
 | Aspect | Choice (baseline) |
 |--------|-------------------|
-| Input | Normalized numeric + one-hot/binary clinical fields |
+| Input | Normalized symptoms **and structured blood-lab fields** (WBC, hemoglobin, platelets, neutrophils %, lymphocytes %, CRP, CEA) |
 | Layers | Linear → ReLU → Dropout → … → `d_tab` (e.g. 64–128) |
 | Missing values | Impute + missingness indicator flags |
+
+Blood labs share this tabular encoder (not a separate CNN). OCR/PDF report upload is future scope; the UI captures labs as numeric fields.
 
 ### 5.3 Fusion layer
 
@@ -118,7 +120,9 @@ Real demos often upload only CT. Policy:
 | All three present | Full multimodal forward |
 | One image missing | Zero / learned missing token for that embedding; or image-only path |
 | Clinical missing | Default population priors + flag features |
-| UI MVP | Require CT; X-ray & clinical optional with graceful degradation |
+| UI MVP | Require CT and X-ray; clinical + blood labs optional with graceful degradation |
+
+**Demo assets:** `python scripts/prepare_data.py --demo` builds synthetic CT (`data/raw/demo_ct`) and class-marked synthetic X-ray (`data/raw/demo_xray`) in-repo — not downloaded Kaggle corpora. Disclose in the academic report.
 
 Document which policy is active in `configs/`.
 

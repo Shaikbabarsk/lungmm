@@ -23,7 +23,7 @@ lungmm-detect/
 │   ├── fusion/              # fusion layer + multimodal model + heads
 │   ├── training/            # trainer, losses, metrics
 │   ├── inference/           # predictor, postprocess, explain
-│   ├── ui/                  # Streamlit app & pages
+│   ├── ui/                  # Streamlit app & views (screens)
 │   └── utils/               # config, seed, logging, paths
 ├── scripts/                 # prepare_data, train, evaluate, run_app
 ├── tests/

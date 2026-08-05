@@ -101,4 +101,5 @@ Binary **Cancer / No Cancer** derivation (if needed):
 
 - Strip filenames that contain patient names when preparing demos  
 - Do not commit PHI  
-- Sample assets in `data/samples/` must be public-domain or approved demo imagery  
+- For the college MVP, prefer **in-repo synthetic CT/X-ray** (`prepare_data.py --demo`) over Kaggle downloads when graders disallow external datasets  
+- Sample assets in `data/samples/` must be public-domain or approved demo imagery (optional UI texture only)

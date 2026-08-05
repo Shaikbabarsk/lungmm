@@ -139,8 +139,12 @@ outputs = model(ct, xray, clinical, modality_mask=None)
 | Component | Responsibility |
 |-----------|----------------|
 | `app.py` | App shell, sidebar nav |
-| `pages/detection.py` | Upload CT (+ optional X-ray/clinical), run predict |
-| `pages/report.py` | Result view: image + color status bar |
+| `views/dashboard.py` | Welcome + summary metrics + recent patients |
+| `views/new_case.py` | Register/find patient, upload CT, analyze & save visit |
+| `views/history.py` | Patient table + search |
+| `views/patient_detail.py` | Demographics + visit timeline |
+| `views/auth.py` | Login / Sign up |
+| `views/detection.py` / `report.py` | Legacy standalone screens (not in main nav) |
 | `components.py` | Upload widget, info/disclaimer boxes |
 
 **Does not own:** training logic or raw model definition (calls `inference` only).

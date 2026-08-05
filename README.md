@@ -78,7 +78,7 @@ source .venv/bin/activate
 python scripts/run_app.py
 ```
 
-Open `http://localhost:8501` — land on **Dashboard**, then **Register new patient** under New Case.
+Open `http://localhost:8501` — **Sign up / Login** as a doctor, then use Dashboard → New Case → History.
 
 ---
 
